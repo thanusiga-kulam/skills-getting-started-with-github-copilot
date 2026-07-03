@@ -62,6 +62,16 @@ def signup_for_activity(activity_name: str, email: str):
     # Get the specific activity
     activity = activities[activity_name]
 
+    normalized_email = email.strip().lower()
+
+    # Return a friendly message instead of creating duplicate signups.
+    if normalized_email in activity["participants"]:
+        return {"message": f"{normalized_email} is already registered for {activity_name}."}
+
+    # Prevent signups when the activity has reached maximum capacity.
+    if len(activity["participants"]) >= activity["max_participants"]:
+        raise HTTPException(status_code=400, detail=f"{activity_name} is already full.")
+
     # Add student
-    activity["participants"].append(email)
-    return {"message": f"Signed up {email} for {activity_name}"}
+    activity["participants"].append(normalized_email)
+    return {"message": f"Signed up {normalized_email} for {activity_name}"}
